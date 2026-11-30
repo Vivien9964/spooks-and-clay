@@ -1,0 +1,8 @@
+export const fieldsetClasses = "flex flex-col gap-4"
+export const legendClasses = "font-heading font-semibold text-lg text-bark-900 mb-3"
+export const fieldLabelClasses = "flex flex-col gap-1 font-body text-sm text-bark-700"
+export const textFieldClasses = "w-full px-4 py-3 rounded-xl border border-cream-300 hover:border-bark-300 bg-cream-50 text-bark-900 font-body text-base focus:outline-none focus:ring-2 focus:border-pumpkin-500 focus:ring-pumpkin-500"
+export const errorClasses = "text-xs font-body text-pumpkin-700 mt-1 ml-1"
+export const hintClasses = "font-body text-xs text-bark-700 mt-1 ml-1"
+export const checkboxLabelClasses = "flex items-center gap-2 font-body text-bark-900 cursor-pointer"
+export const checkboxClasses = "w-4 h-4 accent-pumpkin-500"

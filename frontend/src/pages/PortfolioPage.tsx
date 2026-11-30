@@ -18,15 +18,9 @@ function PortfolioPage() {
     return (
         <div className="max-w-6xl mx-auto px-4 py-14 md:py-20 flex flex-col gap-12">
             
-            {/* Portfolio title + description */}
-            <div className="flex flex-col items-center gap-4 text-center max-w-2xl mx-auto">
-                <span className="font-body text-sm tracking-widest uppercase text-moss-700">Portfolio</span>
-                <h1 className="font-display text-5xl md:text-7xl text-bark-900">Spooks I've made</h1>
-                <p className="font-body text-lg text-bark-700">
-                    A little gallery of past pieces. The stories behind each one are on their way.
-                </p>
-            </div>
-
+            {/* Portfolio title */}
+                <h1 className="font-display text-center text-5xl md:text-7xl text-bark-900">Spooks I've made</h1>
+            
             {/* Portfolio grid  */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-10">
                 {pieces.map((piece, index) => (

@@ -14,6 +14,7 @@ import AdminProductsPage from "@/pages/AdminProductsPage"
 import AdminOrdersPage from "@/pages/AdminOrdersPage"
 import CheckoutPage from "@/pages/CheckoutPage"
 import PortfolioPage from "@/pages/PortfolioPage"
+import AdminProductFormPage from "@/pages/AdminProductFormPage"
 
 import { useEffect } from "react"
 import { Routes, Route } from "react-router-dom"
@@ -78,6 +79,8 @@ function App() {
               <Route path="/admin" element={<AdminLayout />}>
                 <Route path="products" element={<AdminProductsPage />} />
                 <Route path="orders" element={<AdminOrdersPage />} />
+                <Route path="products/new" element={<AdminProductFormPage />} />
+                <Route path="products/:id/edit" element={<AdminProductFormPage />} />
               </Route>
             </Route>
 

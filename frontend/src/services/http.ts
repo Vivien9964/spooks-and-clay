@@ -8,14 +8,43 @@ type HttpOptions = {
     body?: unknown
 }
 
+type ErrorBody = {
+    fieldErrors?: Record<string, string[]> | null
+}
+
+function buildHeaders(hasBody: boolean): Record<string, string> {
+    const headers: Record<string, string> = {}
+    const token = localStorage.getItem("token")
+
+    if(token) {
+        headers["Authorization"] = `Bearer ${token}`
+    }
+
+    if(hasBody) {
+        headers["Content-Type"] = "application/json"
+    }
+
+    return headers
+}
+
+
+async function toApiError(res: Response): Promise<ApiError> {
+    const errorBody = (await res.json().catch(() => null)) as ErrorBody | null
+    return new ApiError(res.status, errorBody?.fieldErrors ?? {})
+}
+
+
+
 
 export class ApiError extends Error {
    readonly status: number
+   readonly fieldErrors: Record<string, string[]>
 
-   constructor(status: number) {
+   constructor(status: number, fieldErrors: Record<string, string[]> = {}) {
     super(`Request failed with status ${status}`)
     this.name = "ApiError"
     this.status = status
+    this.fieldErrors = fieldErrors
    }
 }
 
@@ -33,37 +62,18 @@ function isRetryable(error: unknown): boolean {
 
 
 async function sendRequest<T>(path: string, options: HttpOptions): Promise<T> {
-    const token = localStorage.getItem("token")
-    const headers: Record<string, string> = {}
+   
+   const body = options.body ? JSON.stringify(options.body) : undefined
 
-    if(token) {
-        headers["Authorization"] = `Bearer ${token}`
-    }
+   const res = await fetch(`${API_BASE_URL}${path}`, {
+        method: options.method, 
+        headers: buildHeaders(body !== undefined),
+        body, 
+   })
 
-    if(options.body) {
-        headers["Content-Type"] = "application/json"
-    }
-
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-        headers,
-        method: options.method,
-        body: options.body ? JSON.stringify(options.body) : undefined
-    })
-
-    if(!res.ok) {
-
-        if(res.status === 401) {
-            useAuthStore.getState().logout()
-        }
-
-        if(res.status === 204) {
-            return undefined as T
-        }
-
-        throw new ApiError(res.status)
-
-    }
-
+   if(res.status === 401) useAuthStore.getState().logout()
+   if(!res.ok) throw await toApiError(res)
+   if(res.status === 204) return undefined as T
     
     return res.json() as Promise<T>
 

@@ -52,10 +52,6 @@ function ShopPage() {
                     {/* Title + on sale count */}
                     <div className="flex flex-col gap-1">
                         <h1 className="font-display text-6xl md:text-7xl text-bark-900">Shop</h1>
-                        <p className="font-body text-base text-bark-700">
-                            {sortedProducts.length} {sortedProducts.length === 1 ? "creature" : "creatures"}
-                            {onSaleCount > 0 && <span className="text-berry-500 font-medium"> · {onSaleCount} on sale</span>}
-                        </p>
                     </div>
 
                     {/* Filter by type search */}
