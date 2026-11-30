@@ -26,7 +26,6 @@ function ShopPage() {
     const { productCategories, sortedProducts, loadingStatus, errors, refetch } = useProducts({ searchTerm, selectedCategory, sortOrder})
     const isSlow = useIsSlow(loadingStatus === "loading")
 
-    const onSaleCount = sortedProducts.filter(p => p.isOnSale).length
 
     // Type search
     const setParam = (key: string, value: string, defaultValue: string) => {
