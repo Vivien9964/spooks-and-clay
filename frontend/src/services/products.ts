@@ -5,7 +5,7 @@ import { http } from "@/services/http"
 
 export async function getProducts(): Promise<Product[]> {
 
-    const res = await http<Page<ProductDto>>("/products")
+    const res = await http<Page<ProductDto>>("/products?size=100")
 
     return res.content.map((product) => toProduct(product))
 }

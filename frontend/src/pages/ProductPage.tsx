@@ -9,6 +9,7 @@ import { useIsSlow } from "@/hooks/useIsSlow"
 import { categoryLabels } from "@/data/categories" 
 import { effectivePrice, formatLei } from "@/utils/price"
 import { isAvailable } from "@/utils/availability"
+import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 
 
 import Button from "@/components/ui/Button"
@@ -114,7 +115,7 @@ function ProductPageContent({ slug }: { slug: string }) {
                     <div className="flex flex-col gap-3">
                         <div className="bg-cream-200 rounded-[2rem] overflow-hidden shadow-lift">
                             <img
-                                src={product.images[selectedImage].src}
+                                src={imageUrl(product.images[selectedImage].src, IMAGE_SIZES.large)}
                                 alt={product.images[selectedImage].alt}
                                 className="w-full aspect-square object-cover"
                             />
@@ -135,7 +136,7 @@ function ProductPageContent({ slug }: { slug: string }) {
                                         }`}
                                     >
                                         <img
-                                            src={image.src}
+                                            src={imageUrl(image.src, IMAGE_SIZES.thumb)}
                                             alt=""
                                             className="w-16 h-16 object-cover"
                                         />

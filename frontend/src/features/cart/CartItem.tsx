@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { useCartStore } from "@/store/cartStore"
 import { lineTotal, formatLei } from "@/utils/price"
 import { isAvailable } from "@/utils/availability"
+import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 import { Trash2 } from "lucide-react"
 import clsx from "clsx"
 
@@ -25,7 +26,7 @@ function CartItem({ item, onNavigate }: CartItemProps) {
     <li className="flex gap-4 py-4">
         <Link to={productLink} onClick={onNavigate} tabIndex={-1} aria-hidden="true" className="shrink-0">
             <img
-                src={image?.src}
+                src={image ? imageUrl(image.src, IMAGE_SIZES.thumb) : undefined}
                 alt=""
                 className={clsx("w-20 h-20 object-cover rounded-2xl shadow-soft", !available && "opacity-60")}
             />

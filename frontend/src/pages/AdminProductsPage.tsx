@@ -7,7 +7,7 @@ import { buttonClasses } from "@/components/ui/buttonStyles"
 import { useAdminProducts } from "@/hooks/useAdminProducts"
 import { hideProduct, updateProduct, toProductRequest } from "@/services/adminProducts"
 import { ApiError } from "@/services/http"
-import { imageUrl } from "@/utils/images"
+import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 import { effectivePrice, formatLei } from "@/utils/price"
 import { isAvailable } from "@/utils/availability"
 import type { Product } from "@/types/product"
@@ -115,7 +115,7 @@ function AdminProductsPage() {
                                         <td className="p-3">
                                             {image && (
                                                 <img
-                                                    src={imageUrl(image.src, 96)}
+                                                    src={imageUrl(image.src, IMAGE_SIZES.thumb)}
                                                     alt=""
                                                     className="w-12 h-12 rounded-lg object-cover"
                                                 />

@@ -2,6 +2,7 @@ import clsx from "clsx"
 import type { CartItem } from "@/types/cart"
 import { lineTotal, formatLei } from "@/utils/price"
 import { isAvailable } from "@/utils/availability"
+import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 
 type OrderSummaryProps = {
     items: CartItem[]
@@ -36,7 +37,7 @@ function OrderSummary({ items, total, className }: OrderSummaryProps) {
                         <li key={item.product.id} className="flex items-center gap-3 py-3">
                             <div className="relative shrink-0">
                                 <img
-                                    src={item.product.images[0]?.src}
+                                    src={item.product.images[0] ? imageUrl(item.product.images[0].src, IMAGE_SIZES.thumb) : undefined}
                                     alt=""
                                     className={clsx("w-14 h-14 object-cover rounded-xl", !available && "opacity-60")}
                                 />

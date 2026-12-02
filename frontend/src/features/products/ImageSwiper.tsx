@@ -1,6 +1,7 @@
 
 import { useState, type UIEvent } from "react"
 import clsx from "clsx"
+import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 
 import type { ProductImage } from "@/types/product"
 
@@ -34,7 +35,7 @@ function ImageSwiper({ images }: ImageSwiperProps) {
                     // Protect current image when grows - next image is not spilling into the current image on hover
                     <div key={image.src} className="w-full h-full shrink-0 snap-center overflow-hidden">
                         <img
-                            src={image.src}
+                            src={imageUrl(image.src, IMAGE_SIZES.card)}
                             alt={index === 0 ? image.alt : ""}
                             loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"

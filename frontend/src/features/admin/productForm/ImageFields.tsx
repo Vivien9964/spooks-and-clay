@@ -4,7 +4,7 @@ import { ArrowUp, ArrowDown, X } from "lucide-react"
 
 import Input from "@/components/ui/Input"
 import Button from "@/components/ui/Button"
-import { imageUrl } from "@/utils/images"
+import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 import type { ProductFormValues } from "@/features/admin/productForm/productSchema"
 import { fieldsetClasses, legendClasses, fieldLabelClasses, errorClasses, hintClasses } from "@/features/admin/productForm/formStyles"
 
@@ -44,7 +44,7 @@ function ImageFields() {
                     {fields.map((field, index) => (
                         <li key={field.id} className="flex items-start gap-3">
                             <img
-                                src={imageUrl(field.src, 160)}
+                                src={imageUrl(field.src, IMAGE_SIZES.thumb)}
                                 alt=""
                                 className="w-20 h-20 shrink-0 rounded-lg object-cover"
                             />
