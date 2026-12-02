@@ -117,3 +117,8 @@ export type CreateProductRequestDto = {
     weightG: number | null;
     materials: string[];
 }
+
+export type MaterialDto = {
+    id: number
+    name: string
+}

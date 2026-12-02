@@ -20,8 +20,8 @@ export const productSchema = z.object({
     widthCm: requiredNumber("Width is required").min(0.1, "Too small").max(999.9, "Too big"),
     weightG: requiredNumber("Weight is required").int("Use whole grams").positive("Must be more than 0"),
     materials: z
-        .array(z.object({ value: z.string().trim().min(1, "Write a material or remove this line").max(100) }))
-        .min(1, "Add at least one material"),
+        .array(z.string().trim().min(1).max(100, "Keep it under 100 characters"))
+        .min(1, "Pick at least one material"),
     images: z
         .array(z.object({ src: z.string().min(1), alt: z.string().trim().min(1, "Describe the photo for screen readers"), file: z.instanceof(File).optional(), }))
         .min(1, "Add at least one photo"),
@@ -51,7 +51,7 @@ export const emptyProductForm: DefaultValues<ProductFormValues> = {
     stockCount: 1,
     onSale: false,
     discountPercent: null,
-    materials: [{ value: "" }],
+    materials: [],
     images: [],
     featured: false,
     active: false,
@@ -73,9 +73,7 @@ export function toFormValues(product: Product): DefaultValues<ProductFormValues>
         heightCm: product.heightCm ?? undefined,
         widthCm: product.widthCm ?? undefined,
         weightG: product.weightG ?? undefined,
-        materials: product.materials.length > 0
-            ? product.materials.map((value) => ({ value }))
-            : [{ value: "" }],
+        materials: product.materials,
         images: product.images,
         featured: product.isFeatured ?? false,
         active: product.isActive,
@@ -101,7 +99,7 @@ export function formToRequest(values: ProductFormValues): CreateProductRequestDt
         heightCm: values.heightCm,
         widthCm: values.widthCm,
         weightG: values.weightG,
-        materials: values.materials.map((material) => material.value),
+        materials: values.materials,
     }
 
 }
@@ -111,6 +109,6 @@ export function toFormField(serverField: string): FieldPath<ProductFormValues> {
     if (serverField === "discountSetWhenOnSale") return "discountPercent"
 
     const path = serverField.replace(/\[(\d+)\]/g, ".$1")
+    return (path.startsWith("materials.") ? "materials" : path) as FieldPath<ProductFormValues>
 
-    return (path.startsWith("materials.") ? `${path}.value` : path) as FieldPath<ProductFormValues>
 }
