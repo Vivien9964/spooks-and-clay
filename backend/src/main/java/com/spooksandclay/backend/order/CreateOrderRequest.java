@@ -15,5 +15,7 @@ public record CreateOrderRequest(
        @Size(max = 255) String region,
        @NotBlank @Size(max = 255) String postalCode,
        @NotBlank @Size(max = 255) String country,
-       @NotBlank @Size(max = 255) String phone
+       @NotBlank @Size(max = 255) String phone,
+       @Size(max = 255) String addressLine2,
+       @Size(max = 1000) String customerNote
 ) {}

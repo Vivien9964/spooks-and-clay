@@ -28,6 +28,11 @@ public class OrderItem {
     @Column(precision = 10, scale =2)
     private BigDecimal unitPrice;
 
+    @Column(nullable = false)
+    private String productName;
+
+    private String productImage;
+
     public OrderItem() {}
 
     public Long getId() {
@@ -48,6 +53,10 @@ public class OrderItem {
 
     public BigDecimal getUnitPrice() { return unitPrice; }
 
+    public String getProductName() { return productName; }
+
+    public String getProductImage() { return productImage; }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -65,4 +74,8 @@ public class OrderItem {
     }
 
     public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
+
+    public void setProductName(String productName) { this.productName = productName; }
+
+    public void setProductImage(String productImage) { this.productImage = productImage; }
 }

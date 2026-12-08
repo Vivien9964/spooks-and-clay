@@ -7,6 +7,7 @@ import com.spooksandclay.backend.product.Product;
 import com.spooksandclay.backend.product.ProductRepository;
 import com.spooksandclay.backend.user.User;
 import com.spooksandclay.backend.user.UserRepository;
+import com.spooksandclay.backend.product.ProductImage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,7 +71,8 @@ public class OrderServiceTest {
     private CreateOrderRequest request(OrderItemRequest... items) {
         return new CreateOrderRequest(
                 List.of(items),
-                "Bingu", "Street 1", "Arad", null, "310130", "Romania", "0777777777"
+                "Bingu", "Street 1", "Arad", null, "310130", "Romania", "0777777777",
+                "bl. A2, ap. 14", "   "
         );
     }
 
@@ -87,6 +89,10 @@ public class OrderServiceTest {
             return o;
         });
 
+        ProductImage image = new ProductImage();
+        image.setSrc("https://res.cloudinary.com/demo/spook10.jpg");
+        discounted.setImages(List.of(image));
+
         OrderDto dto = orderService.create(
                 request(new OrderItemRequest(10L, 1), new OrderItemRequest(20L, 2)), 1L);
         assertThat(dto.total()).isEqualTo("167.99");
@@ -98,6 +104,10 @@ public class OrderServiceTest {
         assertThat(dto.shipping().city()).isEqualTo("Arad");
         assertThat(dto.shipping().postalCode()).isEqualTo("310130");
         assertThat(dto.shipping().phone()).isEqualTo("0777777777");
+        assertThat(dto.shipping().addressLine2()).isEqualTo("bl. A2, ap. 14");
+        assertThat(dto.customerNote()).isNull();
+        assertThat(dto.items()).extracting(OrderItemDto::productName).containsExactly("Spook 10", "Spook 20");
+        assertThat(dto.items()).extracting(OrderItemDto::imageSrc).containsExactly("https://res.cloudinary.com/demo/spook10.jpg", null);
     }
 
     @Test

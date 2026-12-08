@@ -25,12 +25,15 @@ public class Order {
     private User user;
     private String recipientName;
     private String street;
+    private String addressLine2;
     private String city;
     private String region;
     private String postalCode;
     private String country;
     private String phone;
     private String guestEmail;
+    @Column(length = 1000)
+    private String customerNote;
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
@@ -60,6 +63,8 @@ public class Order {
 
     public String getStreet() { return street; }
 
+    public String getAddressLine2() { return addressLine2; }
+
     public String getCity() { return city; }
 
     public String getRegion() { return region; }
@@ -71,6 +76,8 @@ public class Order {
     public String getPhone() { return phone; }
 
     public String getGuestEmail() { return guestEmail; }
+
+    public String getCustomerNote() { return customerNote; }
 
     public OrderStatus getStatus() {
         return status;
@@ -100,6 +107,8 @@ public class Order {
 
     public void setStreet(String street) { this.street = street; }
 
+    public void setAddressLine2(String addressLine2) { this.addressLine2 = addressLine2; }
+
     public void setCity(String city) { this.city = city; }
 
     public void setRegion(String region) { this.region = region; }
@@ -111,6 +120,8 @@ public class Order {
     public void setPhone(String phone) { this.phone = phone; }
 
     public void setGuestEmail(String guestEmail) { this.guestEmail = guestEmail; }
+
+    public void setCustomerNote(String customerNote) { this.customerNote = customerNote; }
 
     public void setStatus(OrderStatus status) {
         this.status = status;

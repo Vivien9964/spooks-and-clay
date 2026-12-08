@@ -12,6 +12,7 @@ public record OrderDto(
         String total,
         String currency,
         ShippingAddressDto shipping,
+        String customerNote,
         List<OrderItemDto> items
 ) {
 }

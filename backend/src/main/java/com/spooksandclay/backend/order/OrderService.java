@@ -42,11 +42,13 @@ public class OrderService {
         order.setStatus(OrderStatus.PENDING);
         order.setRecipientName(request.recipientName());
         order.setStreet(request.street());
+        order.setAddressLine2(blankToNull(request.addressLine2()));
         order.setCity(request.city());
-        order.setRegion(request.region());
+        order.setRegion(blankToNull(request.region()));
         order.setPostalCode(request.postalCode());
         order.setCountry(request.country());
         order.setPhone(request.phone());
+        order.setCustomerNote(blankToNull(request.customerNote()));
 
         BigDecimal total = BigDecimal.ZERO;
 
@@ -70,6 +72,8 @@ public class OrderService {
             orderItem.setProduct(product);
             orderItem.setQuantity(itemRequest.quantity());
             orderItem.setUnitPrice(unitPrice);
+            orderItem.setProductName(product.getName());
+            orderItem.setProductImage(firstImageSrc(product));
 
             order.getItems().add(orderItem);
             total = total.add(unitPrice.multiply(BigDecimal.valueOf(itemRequest.quantity())));
@@ -92,6 +96,14 @@ public class OrderService {
         }
 
         return product.getPrice().multiply(BigDecimal.valueOf(100-discount)).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+    }
+
+    static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static String firstImageSrc(Product product) {
+        return product.getImages().isEmpty() ? null : product.getImages().get(0).getSrc();
     }
 
 
@@ -130,6 +142,7 @@ public class OrderService {
         ShippingAddressDto shipping = new ShippingAddressDto(
                 order.getRecipientName(),
                 order.getStreet(),
+                order.getAddressLine2(),
                 order.getCity(),
                 order.getRegion(),
                 order.getPostalCode(),
@@ -147,6 +160,7 @@ public class OrderService {
                 order.getTotalAmount().toString(),
                 order.getCurrency(),
                 shipping,
+                order.getCustomerNote(),
                 itemDtos
         );
     }
@@ -155,7 +169,8 @@ public class OrderService {
         return new OrderItemDto(
                 item.getId(),
                 item.getProduct().getId(),
-                item.getProduct().getName(),
+                item.getProductName(),
+                item.getProductImage(),
                 item.getUnitPrice().toString(),
                 item.getQuantity()
         );
