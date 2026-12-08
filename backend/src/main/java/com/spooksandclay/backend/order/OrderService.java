@@ -127,13 +127,26 @@ public class OrderService {
                 .map(item -> toItemDto(item))
                 .toList();
 
+        ShippingAddressDto shipping = new ShippingAddressDto(
+                order.getRecipientName(),
+                order.getStreet(),
+                order.getCity(),
+                order.getRegion(),
+                order.getPostalCode(),
+                order.getCountry(),
+                order.getPhone()
+        );
+
         return new OrderDto(
                 order.getId(),
                 order.getUser().getId(),
+                order.getUser().getName(),
+                order.getUser().getEmail(),
                 order.getStatus(),
                 order.getCreatedAt().toString(),
                 order.getTotalAmount().toString(),
                 order.getCurrency(),
+                shipping,
                 itemDtos
         );
     }

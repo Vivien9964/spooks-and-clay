@@ -50,6 +50,8 @@ public class OrderServiceTest {
     void setUp() {
         user = new User();
         user.setId(1L);
+        user.setName("Bingu");
+        user.setEmail("bingu@example.com");
         lenient().when(userRepository.findById(1L)).thenReturn(Optional.of(user));
     }
 
@@ -91,6 +93,11 @@ public class OrderServiceTest {
         assertThat(dto.currency()).isEqualTo("RON");
         assertThat(dto.status()).isEqualTo(OrderStatus.PENDING);
         assertThat(dto.items()).extracting(OrderItemDto::price).containsExactly("67.99", "50.00");
+        assertThat(dto.customerName()).isEqualTo("Bingu");
+        assertThat(dto.customerEmail()).isEqualTo("bingu@example.com");
+        assertThat(dto.shipping().city()).isEqualTo("Arad");
+        assertThat(dto.shipping().postalCode()).isEqualTo("310130");
+        assertThat(dto.shipping().phone()).isEqualTo("0777777777");
     }
 
     @Test
