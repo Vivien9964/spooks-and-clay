@@ -9,7 +9,7 @@ import com.spooksandclay.backend.product.Product;
 import com.spooksandclay.backend.product.ProductRepository;
 import com.spooksandclay.backend.user.User;
 import com.spooksandclay.backend.user.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

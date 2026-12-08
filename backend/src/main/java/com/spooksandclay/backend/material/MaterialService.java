@@ -1,6 +1,6 @@
 package com.spooksandclay.backend.material;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -36,6 +36,7 @@ public class MaterialService {
     static String normalise(String name) {
         return name.trim().replaceAll("\\s+", " ");
     }
+
     private static MaterialDto toDto(Material material) {
         return new MaterialDto(material.getId(), material.getName());
     }
