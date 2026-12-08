@@ -12,6 +12,7 @@ import ForbiddenPage from "@/pages/ForbiddenPage"
 import AccountPage from "@/pages/AccountPage"
 import AdminProductsPage from "@/pages/AdminProductsPage"
 import AdminOrdersPage from "@/pages/AdminOrdersPage"
+import AdminOrderDetailPage from "@/pages/AdminOrderDetailPage"
 import CheckoutPage from "@/pages/CheckoutPage"
 import PortfolioPage from "@/pages/PortfolioPage"
 import AdminProductFormPage from "@/pages/AdminProductFormPage"
@@ -79,6 +80,7 @@ function App() {
               <Route path="/admin" element={<AdminLayout />}>
                 <Route path="products" element={<AdminProductsPage />} />
                 <Route path="orders" element={<AdminOrdersPage />} />
+                <Route path="orders/:id" element={<AdminOrderDetailPage />} />
                 <Route path="products/new" element={<AdminProductFormPage />} />
                 <Route path="products/:id/edit" element={<AdminProductFormPage />} />
               </Route>
