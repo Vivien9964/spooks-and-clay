@@ -1,11 +1,10 @@
 
-import React from "react"
 import { Link, useNavigate } from "react-router-dom"
 import clsx from "clsx"
-import { Ghost, LogOut, PackageCheck, Truck, Clock, XCircle, CreditCard, Mail } from "lucide-react"
+import { Ghost, LogOut, Mail } from "lucide-react"
 
 import Button from "@/components/ui/Button"
-import Badge from "@/components/ui/Badge"
+import OrderStatusBadge from "@/features/orders/OrderStatusBadge"
 import SlowLoadNotice from "@/components/SlowLoadNotice"
 import { buttonClasses, textLinkClasses } from "@/components/ui/buttonStyles"
 
@@ -18,24 +17,6 @@ import { socials } from "@/data/socials"
 import type { Order, OrderStatus } from "@/types/order"
 
 
-// Styling options for order status based on current status
-const statusVariantMap: Record<OrderStatus, "positive" | "payment" | "neutral" | "warning"> = {
-    delivered: "positive",
-    shipped: "neutral",
-    paid: "payment",
-    pending: "warning",
-    cancelled: "warning",
-}
-
-// Icons fo order status based on current status
-const statusIconMap: Record<OrderStatus, React.ElementType> = {
-    delivered: PackageCheck,
-    shipped: Truck,
-    paid: CreditCard,
-    pending: Clock,
-    cancelled: XCircle,
-}
-
 // Order status progress
 const progressSteps: { status: OrderStatus, label: string }[] = [
     { status: "pending", label: "Placed" },
@@ -43,18 +24,6 @@ const progressSteps: { status: OrderStatus, label: string }[] = [
     { status: "shipped", label: "Shipped" },
     { status: "delivered", label: "Delivered" },
 ]
-
-// Returns an order status badge based on order status: icon + badge color + status
-function OrderStatusBadge({ status }: { status: OrderStatus }) {
-    const StatusIcon = statusIconMap[status]
-    return (
-        <Badge variant={statusVariantMap[status]} className="inline-flex items-center gap-1 capitalize">
-            <StatusIcon className="w-3 h-3" aria-hidden="true" />
-            {status}
-        </Badge>
-    )
-}
-
 
 // Returns progress steps based on status
 function OrderProgress({ status }: { status: OrderStatus }) {

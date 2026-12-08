@@ -27,13 +27,29 @@ export type ProductDto = {
 }
 
 
+export type ShippingAddressDto = {
+    recipientName: string;
+    street: string;
+    addressLine2: string | null;
+    city: string;
+    region: string | null;
+    postalCode: string;
+    country: string;
+    phone: string;
+}
+
+
 export type OrderDto = {
     readonly id: number;
     userId: number;
+    customerName: string;
+    customerEmail: string;
     status: OrderStatusDto;
     createdAt: string;
     total: string;
     currency: string;
+    shipping: ShippingAddressDto;
+    customerNote: string | null;
     items: OrderItemDto[];
 }
 
@@ -52,12 +68,15 @@ export type CreateOrderRequestDto = {
     postalCode: string;
     country: string;
     phone: string;
+    addressLine2?: string;
+    customerNote?: string;
 }
 
 export type OrderItemDto = {
     readonly id: number;
     productId: number;
     productName: string;
+    imageSrc: string | null;
     price: string;
     quantity: number;
 }

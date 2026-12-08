@@ -133,6 +133,7 @@ function CheckoutPage() {
                         {/* Address */}
                         <legend className={legendClasses}>Shipping address</legend>
                         <Input label="Street and number" autoComplete="address-line1" error={errors.street?.message} {...register("street")} />
+                        <Input label="Apartment, building, floor (optional)" autoComplete="address-line2" error={errors.addressLine2?.message} {...register("addressLine2")} />
                         {/* City, region */}
                         <div className="grid sm:grid-cols-2 gap-4">
                             <Input label="City" autoComplete="address-level2" error={errors.city?.message} {...register("city")} />
@@ -161,6 +162,28 @@ function CheckoutPage() {
                                 <ChevronDown size={18} aria-hidden="true" className="absolute right-4 top-1/2 -translate-y-1/2 text-bark-500 pointer-events-none" />
                                 {errors.country && <p className="text-xs font-body text-pumpkin-700 mt-1 ml-1">{errors.country.message}</p>}
                             </div>
+                        </div>
+                    </fieldset>
+
+                    {/* Optional note for the admin */}
+                    <fieldset className={fieldsetClasses}>
+                        <legend className={legendClasses}>Note for the maker</legend>
+                        <div>
+                            <label htmlFor="checkout-note" className="block font-body text-sm text-bark-700 mb-1">
+                                Anything I should know? For example a delivery tip or a short gift message. (optional)
+                            </label>
+                            <textarea
+                                id="checkout-note"
+                                rows={3}
+                                maxLength={1000}
+                                aria-invalid={errors.customerNote ? true : undefined}
+                                aria-describedby={errors.customerNote ? "checkout-note-error" : undefined}
+                                className="w-full px-4 py-3 rounded-xl border border-cream-300 hover:border-bark-300 bg-cream-50 text-bark-900 font-body text-base focus:outline-none focus:ring-2 focus:border-pumpkin-500 focus:ring-pumpkin-500"
+                                {...register("customerNote")}
+                            />
+                            {errors.customerNote && (
+                                <p id="checkout-note-error" className="text-xs font-body text-pumpkin-700 mt-1 ml-1">{errors.customerNote.message}</p>
+                            )}
                         </div>
                     </fieldset>
                     
