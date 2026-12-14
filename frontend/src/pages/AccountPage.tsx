@@ -15,12 +15,12 @@ import { formatLei } from "@/utils/price"
 import { formatDate } from "@/utils/date"
 import { socials } from "@/data/socials"
 import type { Order, OrderStatus } from "@/types/order"
+import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 
 
 // Order status progress
 const progressSteps: { status: OrderStatus, label: string }[] = [
     { status: "pending", label: "Placed" },
-    { status: "paid", label: "Paid" },
     { status: "shipped", label: "Shipped" },
     { status: "delivered", label: "Delivered" },
 ]
@@ -79,13 +79,29 @@ function OrderCard({ order }: { order: Order }) {
 
             <OrderProgress status={order.status} />
 
+            {order.shippedAt && order.carrier && (
+                <p className="mt-3 font-body text-sm text-bark-700">
+                    {order.deliveredAt ? (
+                        <>Delivered on <time dateTime={order.deliveredAt}>{formatDate(order.deliveredAt, "long")}</time>. </>
+                    ) : (
+                        <>Shipped on <time dateTime={order.shippedAt}>{formatDate(order.shippedAt, "long")}</time> with {order.carrier}. </>
+                    )}
+                    Tracking number:{" "}
+                    <span className="font-semibold text-bark-900 select-all break-all">{order.trackingNumber}</span>
+                </p>
+            )}
+
             <ul className="mt-4 flex flex-col divide-y divide-cream-200">
                 {order.items.map((item) => (
                     <li key={`${order.id}-${item.productId}`} className="flex justify-between items-center gap-3 py-2.5">
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 blob-1 bg-honey-300 text-bark-900 font-heading font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
-                                {item.productName.charAt(0).toUpperCase()}
-                            </div>
+                            {item.imageSrc ? (
+                                <img src={imageUrl(item.imageSrc, IMAGE_SIZES.thumb)} alt="" className="w-10 h-10 blob-1 object-cover shrink-0" />
+                            ) : (
+                                <div className="w-10 h-10 blob-1 bg-honey-300 text-bark-900 font-heading font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
+                                    {item.productName.charAt(0).toUpperCase()}
+                                </div>
+                            )}
                             <div className="flex flex-col gap-0.5 min-w-0">
                                 <span className="font-body text-bark-900 truncate">{item.productName}</span>
                                 {item.variant && (
