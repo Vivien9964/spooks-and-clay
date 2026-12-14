@@ -13,6 +13,10 @@ public record OrderDto(
         String currency,
         ShippingAddressDto shipping,
         String customerNote,
-        List<OrderItemDto> items
+        List<OrderItemDto> items,
+        String carrier,
+        String trackingNumber,
+        String shippedAt,
+        String deliveredAt
 ) {
 }

@@ -3,6 +3,7 @@ package com.spooksandclay.backend.order;
 import com.spooksandclay.backend.error.InsufficientStockException;
 import com.spooksandclay.backend.error.ProductNotFoundException;
 import com.spooksandclay.backend.error.UserNotFoundException;
+import com.spooksandclay.backend.error.InvalidStatusTransitionException;
 import com.spooksandclay.backend.product.Product;
 import com.spooksandclay.backend.product.ProductRepository;
 import com.spooksandclay.backend.user.User;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -143,6 +145,86 @@ public class OrderServiceTest {
         assertThatThrownBy(() -> orderService.create(request(new OrderItemRequest(99L, 1)), 1L)).isInstanceOf(ProductNotFoundException.class);
         verify(productRepository, never()).decrementStock(anyLong(), anyInt());
         verify(orderRepository, never()).save(any());
+    }
+
+
+    private OrderItem item(Order order, Product product, int quantity) {
+        OrderItem item = new OrderItem();
+        item.setOrder(order);
+        item.setProduct(product);
+        item.setQuantity(quantity);
+        item.setUnitPrice(product.getPrice());
+        item.setProductName(product.getName());
+        return item;
+    }
+
+    private Order existingOrder(OrderStatus status) {
+        Order order = new Order();
+        order.setId(7L);
+        order.setUser(user);
+        order.setStatus(status);
+        order.setTotalAmount(new BigDecimal("150.00"));
+        order.setCurrency("RON");
+        order.setCreatedAt(Instant.now());
+        order.getItems().add(item(order, product(10L, "50.00", false, null), 1));
+        order.getItems().add(item(order, product(20L, "50.00", false, null), 2));
+        when(orderRepository.findById(7L)).thenReturn(Optional.of(order));
+        lenient().when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        return order;
+    }
+
+    @Test
+    void cancellingRestoresStockForEveryItem() {
+        existingOrder(OrderStatus.PENDING);
+
+        OrderDto dto = orderService.updateStatus(7L, new UpdateOrderStatusRequest(OrderStatus.CANCELLED, null, null));
+
+        assertThat(dto.status()).isEqualTo(OrderStatus.CANCELLED);
+        verify(productRepository).incrementStock(10L, 1);
+        verify(productRepository).incrementStock(20L, 2);
+    }
+
+    @Test
+    void shippingStoresCarrierTrackingNumberAndDate() {
+        existingOrder(OrderStatus.PAID);
+
+        OrderDto dto = orderService.updateStatus(7L, new UpdateOrderStatusRequest(OrderStatus.SHIPPED, "  Sameday ", "SD123"));
+
+        assertThat(dto.status()).isEqualTo(OrderStatus.SHIPPED);
+        assertThat(dto.carrier()).isEqualTo("Sameday");
+        assertThat(dto.trackingNumber()).isEqualTo("SD123");
+        assertThat(dto.shippedAt()).isNotNull();
+        assertThat(dto.deliveredAt()).isNull();
+        verify(productRepository, never()).incrementStock(anyLong(), anyInt());
+    }
+
+    @Test
+    void deliveringStoresTheDate() {
+        existingOrder(OrderStatus.SHIPPED);
+
+        OrderDto dto = orderService.updateStatus(7L, new UpdateOrderStatusRequest(OrderStatus.DELIVERED, null, null));
+
+        assertThat(dto.status()).isEqualTo(OrderStatus.DELIVERED);
+        assertThat(dto.deliveredAt()).isNotNull();
+    }
+
+    @Test
+    void rejectsAnIllegalTransitionAndChangesNothing() {
+        Order order = existingOrder(OrderStatus.DELIVERED);
+
+        assertThatThrownBy(() -> orderService.updateStatus(7L, new UpdateOrderStatusRequest(OrderStatus.PENDING, null, null)))
+                .isInstanceOf(InvalidStatusTransitionException.class);
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.DELIVERED);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void cancellingTwiceDoesNotRestoreStockTwice() {
+        existingOrder(OrderStatus.CANCELLED);
+
+        assertThatThrownBy(() -> orderService.updateStatus(7L, new UpdateOrderStatusRequest(OrderStatus.CANCELLED, null, null)))
+                .isInstanceOf(InvalidStatusTransitionException.class);
+        verify(productRepository, never()).incrementStock(anyLong(), anyInt());
     }
 
 

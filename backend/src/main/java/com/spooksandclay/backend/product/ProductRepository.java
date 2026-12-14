@@ -27,4 +27,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Modifying
     @Query("UPDATE Product p SET p.stockCount = p.stockCount - :qty WHERE p.id = :id AND p.stockCount >= :qty")
     int decrementStock(@Param("id") Long id, @Param("qty") Integer qty);
+
+    @Modifying
+    @Query("UPDATE Product p SET p.stockCount = p.stockCount + :qty WHERE p.id = :id")
+    int incrementStock(@Param("id") Long id, @Param("qty") Integer qty);
 }

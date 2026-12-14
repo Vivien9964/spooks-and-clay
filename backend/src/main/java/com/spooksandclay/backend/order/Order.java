@@ -47,6 +47,19 @@ public class Order {
     @CreationTimestamp
     private Instant createdAt;
 
+    @Column(length = 100)
+    private String carrier;
+
+    @Column(length = 100)
+    private String trackingNumber;
+
+    private Instant shippedAt;
+
+    private Instant deliveredAt;
+
+    @Version
+    private Long version;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> items = new ArrayList<>();
 
@@ -91,6 +104,14 @@ public class Order {
         return createdAt;
     }
 
+    public String getCarrier() { return carrier; }
+
+    public String getTrackingNumber() { return trackingNumber; }
+
+    public Instant getShippedAt() { return shippedAt; }
+
+    public Instant getDeliveredAt() { return deliveredAt; }
+
     public List<OrderItem> getItems() {
         return items;
     }
@@ -134,6 +155,14 @@ public class Order {
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
+
+    public void setCarrier(String carrier) { this.carrier = carrier; }
+
+    public void setTrackingNumber(String trackingNumber) { this.trackingNumber = trackingNumber; }
+
+    public void setShippedAt(Instant shippedAt) { this.shippedAt = shippedAt; }
+
+    public void setDeliveredAt(Instant deliveredAt) { this.deliveredAt = deliveredAt; }
 
     public void setItems(List<OrderItem> items) {
         this.items = items;

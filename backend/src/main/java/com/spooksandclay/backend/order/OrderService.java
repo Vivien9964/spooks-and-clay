@@ -1,10 +1,7 @@
 package com.spooksandclay.backend.order;
 
 
-import com.spooksandclay.backend.error.InsufficientStockException;
-import com.spooksandclay.backend.error.OrderNotFoundException;
-import com.spooksandclay.backend.error.ProductNotFoundException;
-import com.spooksandclay.backend.error.UserNotFoundException;
+import com.spooksandclay.backend.error.*;
 import com.spooksandclay.backend.product.Product;
 import com.spooksandclay.backend.product.ProductRepository;
 import com.spooksandclay.backend.user.User;
@@ -16,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -102,22 +100,44 @@ public class OrderService {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
+    private static String isoOrNull(Instant instant) {
+        return instant == null ? null : instant.toString();
+    }
+
     private static String firstImageSrc(Product product) {
         return product.getImages().isEmpty() ? null : product.getImages().get(0).getSrc();
     }
 
 
+    @Transactional
     public OrderDto updateStatus(Long id, UpdateOrderStatusRequest request) {
 
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found!"));
 
-        order.setStatus(request.status());
+        OrderStatus current = order.getStatus();
+        OrderStatus next = request.status();
 
-        Order savedOrder = orderRepository.save(order);
+        if(!current.canMoveTo(next)) {
+            throw new InvalidStatusTransitionException("An order can't go from " + current + " to " + next + ".");
+        }
 
-        return toOrderDto(savedOrder);
+        switch(next) {
+            case SHIPPED -> {
+                order.setCarrier(blankToNull(request.carrier()));
+                order.setTrackingNumber(blankToNull(request.trackingNumber()));
+                order.setShippedAt(Instant.now());
+            }
+            case DELIVERED -> order.setDeliveredAt(Instant.now());
+            case CANCELLED -> order.getItems().forEach(item ->
+                    productRepository.incrementStock(item.getProduct().getId(), item.getQuantity()));
+            default -> { }
 
+        }
+
+
+        order.setStatus(next);
+        return toOrderDto(orderRepository.save(order));
 
     }
 
@@ -161,7 +181,11 @@ public class OrderService {
                 order.getCurrency(),
                 shipping,
                 order.getCustomerNote(),
-                itemDtos
+                itemDtos,
+                order.getCarrier(),
+                order.getTrackingNumber(),
+                isoOrNull(order.getShippedAt()),
+                isoOrNull(order.getDeliveredAt())
         );
     }
 
