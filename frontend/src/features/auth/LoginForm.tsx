@@ -1,10 +1,11 @@
 import { useForm } from "react-hook-form"
-import { useNavigate, useLocation } from "react-router-dom"
+import { useNavigate, useLocation, type Location } from "react-router-dom"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { loginSchema, type LoginValues } from "@/features/auth/authSchema"
 import { loginUser } from "@/services/auth"
 import { useAuthStore } from "@/store/authStore"
 import type { ApiError } from "@/types/api"
+import type { UserRole } from "@/types/user"
 import Input from "@/components/ui/Input"
 import Button from "@/components/ui/Button"
 import { toast } from "sonner"
@@ -13,6 +14,20 @@ import { toast } from "sonner"
 function isApiError(err: unknown): err is ApiError {
     return typeof err === "object" && err !== null && "fieldErrors" in err
 }
+
+type LoginRedirectState = {
+    from?: Location
+    requireRole?: UserRole
+}
+
+function redirectAfterLogin(state: LoginRedirectState | null, role: UserRole): string {
+    const homeForRole = role === "admin" ? "/admin/orders" : "/account"
+    if (!state?.from) return homeForRole
+    if (state.requireRole && state.requireRole !== role) return homeForRole
+    return `${state.from.pathname}${state.from.search}`
+}
+
+
 
 function LoginForm() {
 
@@ -24,7 +39,7 @@ function LoginForm() {
     const navigate = useNavigate()
 
     const location = useLocation()
-    const from = location.state?.from?.pathname ?? "/account"
+    const redirectState = location.state as LoginRedirectState | null
 
     const onSubmit = async (data: LoginValues) => {
 
@@ -32,7 +47,7 @@ function LoginForm() {
 
             const response = await loginUser(data)
             login(response)
-            navigate(from, { replace: true })
+            navigate(redirectAfterLogin(redirectState, response.user.role), { replace: true })
 
         } catch( err ) {
 
@@ -75,9 +90,6 @@ function LoginForm() {
             <Button type="submit" size="lg" disabled={isSubmitting} className="w-full mt-2">
                 {isSubmitting ? "Signing in..." : "Sign in"}
             </Button>
-
-
-
         </form>
     )
 }

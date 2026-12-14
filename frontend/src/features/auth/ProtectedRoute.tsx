@@ -19,7 +19,7 @@ function ProtectedRoute({ requireRole }: ProtectedRouteProps) {
     if(isAuthLoading) return null
 
     if(!user) {
-        return <Navigate to="/login" replace state={{ from: location }} />
+        return <Navigate to="/login" replace state={{ from: location, requireRole }} />
     }
 
     if(requireRole && user.role !== requireRole) {
