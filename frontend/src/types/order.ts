@@ -1,6 +1,5 @@
 
 
-
 export type OrderStatus = "pending" | "paid" | "shipped" | "delivered" | "cancelled"
 
 export type OrderItem = {
@@ -35,4 +34,8 @@ export type Order = {
     currency: string;
     shipping: ShippingAddress;
     customerNote?: string;
+    carrier?: string;
+    trackingNumber?: string;
+    shippedAt?: string;
+    deliveredAt?: string;
 }

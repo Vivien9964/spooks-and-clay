@@ -51,13 +51,22 @@ export type OrderDto = {
     shipping: ShippingAddressDto;
     customerNote: string | null;
     items: OrderItemDto[];
+    carrier: string | null;
+    trackingNumber: string | null;
+    shippedAt: string | null;
+    deliveredAt: string | null;   
+}
+
+export type UpdateOrderStatusRequestDto = {
+    status: OrderStatusDto;
+    carrier?: string;
+    trackingNumber?: string;
 }
 
 export type OrderItemRequestDto = {
     productId: number;
     quantity: number;
 }
-
 
 export type CreateOrderRequestDto = {
     items: OrderItemRequestDto[];

@@ -1,5 +1,5 @@
 import type { Order, OrderItem, OrderStatus } from "@/types/order"
-import type { OrderDto, OrderItemDto, OrderStatusDto, Page, CreateOrderRequestDto } from "@/types/api"
+import type { OrderDto, OrderItemDto, OrderStatusDto, Page, CreateOrderRequestDto, UpdateOrderStatusRequestDto } from "@/types/api"
 import { http } from "@/services/http"
 
 
@@ -10,6 +10,15 @@ const statusMap: Record<OrderStatusDto, OrderStatus> = {
     DELIVERED: "delivered",
     CANCELLED: "cancelled"
 }
+
+const statusToDto: Record<OrderStatus, OrderStatusDto> = {
+    pending: "PENDING",
+    paid: "PAID",
+    shipped: "SHIPPED",
+    delivered: "DELIVERED",
+    cancelled: "CANCELLED"
+}
+
 
 export async function getMyOrders(userId: number) : Promise<Order[]> {
 
@@ -34,6 +43,16 @@ export async function getOrderById(id: number): Promise<Order> {
     return toOrder(dto)
 }
 
+export async function updateOrderStatus(
+    id: number,
+    status: OrderStatus,
+    shippingInfo?: { carrier: string; trackingNumber: string }
+): Promise<Order> {
+    const body: UpdateOrderStatusRequestDto = { status: statusToDto[status], ...shippingInfo }
+    const dto = await http<OrderDto>(`/orders/${id}/status`, { method: "PATCH", body })
+    return toOrder(dto)
+}
+
 
 export function toOrder(dto: OrderDto): Order {
 
@@ -52,6 +71,10 @@ export function toOrder(dto: OrderDto): Order {
             region: dto.shipping.region ?? undefined
         },
         customerNote: dto.customerNote ?? undefined,
+        carrier: dto.carrier ?? undefined,
+        trackingNumber: dto.trackingNumber ?? undefined,
+        shippedAt: dto.shippedAt ?? undefined,
+        deliveredAt: dto.deliveredAt ?? undefined,
         items: dto.items.map((item) => toOrderItem(item))
     }
 }
