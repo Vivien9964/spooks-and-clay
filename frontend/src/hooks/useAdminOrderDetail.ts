@@ -36,5 +36,5 @@ export function useAdminOrderDetail(id: number) {
         setReloadKey((key) => key + 1)
     }
 
-    return { order, loadingStatus, refetch }
+    return { order, loadingStatus, refetch, replaceOrder: setOrder }
 }

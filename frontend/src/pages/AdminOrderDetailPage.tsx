@@ -10,6 +10,8 @@ import { formatLei } from "@/utils/price"
 import { formatDate } from "@/utils/date"
 import { imageUrl, IMAGE_SIZES } from "@/utils/images"
 import type { ShippingAddress } from "@/types/order"
+import OrderStatusActions from "@/features/orders/OrderStatusActions"
+import { nextStatuses } from "@/features/orders/orderTransitions"
 
 
 // Address
@@ -28,7 +30,7 @@ const cardTitleClasses = "font-heading font-semibold text-lg text-bark-900 mb-3"
 
 function AdminOrderDetailPage() {
     const { id } = useParams()
-    const { order, loadingStatus, refetch } = useAdminOrderDetail(Number(id))
+    const { order, loadingStatus, refetch, replaceOrder } = useAdminOrderDetail(Number(id))
     const [ copied, setCopied ] = useState(false)
 
     async function copyAddress() {
@@ -101,6 +103,33 @@ function AdminOrderDetailPage() {
                         </div>
 
                         <div className="flex flex-col gap-6">
+                                                        {nextStatuses[order.status].length > 0 && (
+                                <div className={cardClasses}>
+                                    <h2 className={cardTitleClasses}>Next step</h2>
+                                    <OrderStatusActions order={order} onUpdated={replaceOrder} onConflict={refetch} />
+                                </div>
+                            )}
+
+                            {order.shippedAt && (
+                                <div className={cardClasses}>
+                                    <h2 className={cardTitleClasses}>Shipping</h2>
+                                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-bark-900">
+                                        <dt className="text-bark-700">Carrier</dt>
+                                        <dd>{order.carrier}</dd>
+                                        <dt className="text-bark-700">Tracking</dt>
+                                        <dd className="break-all">{order.trackingNumber}</dd>
+                                        <dt className="text-bark-700">Shipped</dt>
+                                        <dd><time dateTime={order.shippedAt}>{formatDate(order.shippedAt, "long")}</time></dd>
+                                        {order.deliveredAt && (
+                                            <>
+                                                <dt className="text-bark-700">Delivered</dt>
+                                                <dd><time dateTime={order.deliveredAt}>{formatDate(order.deliveredAt, "long")}</time></dd>
+                                            </>
+                                        )}
+                                    </dl>
+                                </div>
+                            )}
+                            
                             <div className={cardClasses}>
                                 <h2 className={cardTitleClasses}>Ship to</h2>
                                 <address className="not-italic text-bark-900 leading-relaxed">
